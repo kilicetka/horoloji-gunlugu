@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Horoloji Günlüğü">
+<meta name="theme-color" content="#11241B">
+<title>Horoloji Günlüğü — 2027 Wrist & Strap Tracker</title>
+<style>
+  :root {
+    --forest-dark: #11241B;
+    --forest-mid: #1B382A;
+    --forest-light: #254B39;
+    --champagne: #C5A467;
+    --champagne-soft: #E5D1A8;
+    --cream: #F6F3EC;
+    --paper: #FFFFFF;
+    --ink: #16221C;
+    --muted: #5C6B62;
+    --border: #DED8C8;
+    --success: #246A49;
+    --danger: #9E332B;
+    --radius: 14px;
+    --shadow: 0 8px 24px rgba(17, 36, 27, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.5;
+    padding-bottom: 86px;
+    -webkit-tap-highlight-color: rgba(197, 164, 103, 0.25);
+  }
+  header {
+    background: linear-gradient(135deg, var(--forest-dark), var(--forest-light));
+    color: var(--cream);
+    padding: 16px 18px;
+    border-bottom: 2px solid var(--champagne);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand h1 {
+    font-size: 1.2rem;
+    letter-spacing: 0.4px;
+    color: var(--champagne-soft);
+    font-weight: 700;
+  }
+  .brand p {
+    font-size: 0.78rem;
+    color: rgba(246, 243, 236, 0.85);
+  }
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    touch-action: manipulation;
+  }
+  button:active { transform: scale(0.98); }
+  .btn-gold {
+    background: var(--champagne);
+    color: var(--forest-dark);
+  }
+  .btn-gold:hover { background: var(--champagne-soft); }
+  .btn-outline {
+    background: transparent;
+    color: var(--cream);
+    border: 1px solid rgba(197, 164, 103, 0.55);
+  }
+  .btn-outline:hover { background: rgba(197, 164, 103, 0.14); }
+  .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-secondary {
+    background: #EAE5D8;
+    color: var(--forest-dark);
+  }
+  .btn-secondary:hover { background: #DFD8C5; }
+
+  .container {
+    max-width: 1120px;
+    margin: 16px auto;
+    padding: 0 14px;
+  }
+  .install-banner {
+    background: var(--forest-dark);
+    color: var(--cream);
+    border: 1px solid var(--champagne);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .install-banner.visible { display: flex; }
+  .install-banner strong { color: var(--champagne-soft); }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .tab-btn {
+    background: var(--paper);
+    color: var(--forest-dark);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .tab-btn.active {
+    background: var(--forest-mid);
+    color: var(--champagne-soft);
+    border-color: var(--champagne);
+  }
+
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #EFECE3;
+  }
+  .card-title {
+    font-size: 1.03rem;
+    font-weight: 700;
+    color: var(--forest-dark);
+  }
+  .card-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--champagne);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpi .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .kpi .val { font-size: 1.4rem; font-weight: 800; color: var(--forest-dark); margin-top: 4px; }
+  .kpi .hint { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--forest-dark);
+    margin-bottom: 4px;
+  }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1px solid #C8C1AF;
+    background: #FCFBF8;
+    color: var(--ink);
+    font-size: 0.9rem;
+    min-height: 42px;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--forest-light);
+    box-shadow: 0 0 0 2px rgba(37, 75, 57, 0.14);
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    min-width: 680px;
+  }
+  th {
+    background: var(--forest-dark);
+    color: var(--champagne-soft);
+    text-align: left;
+    padding: 10px;
+    font-weight: 600;
+  }
+  th.num, td.num { text-align: center; }
+  td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #ECE8DD;
+    vertical-align: middle;
+  }
+  tr:nth-child(even) td { background: #FAF8F3; }
+  .target-input {
+    width: 58px;
+    min-height: 34px;
+    padding: 4px 6px;
+    text-align: center;
+    font-size: 0.82rem;
+    border-radius: 6px;
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    background: #E8EFEA;
+    color: var(--forest-dark);
+  }
+  .pill-gold {
+    background: #F6ECD6;
+    color: #6F5219;
+  }
+
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 16px;
+  }
+  .pie-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border: 1px solid #EFECE3;
+    border-radius: 12px;
+    background: #FCFBF8;
+  }
+  .legend-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    padding: 5px 8px;
+    border-radius: 7px;
+    background: var(--paper);
+    border: 1px solid #ECE8DD;
+  }
+  .legend-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 24px 14px;
+    color: var(--muted);
+    font-size: 0.86rem;
+  }
+
+  .watch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 14px;
+  }
+  .watch-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    background: #FCFBF8;
+  }
+  .watch-card h4 {
+    color: var(--forest-dark);
+    font-size: 0.96rem;
+    margin-bottom: 4px;
+  }
+  .watch-meta {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .progress-bar {
+    height: 8px;
+    background: #E5E0D3;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--forest-light), var(--champagne));
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--forest-dark);
+    border-top: 2px solid var(--champagne);
+    display: flex;
+    justify-content: space-around;
+    padding: 6px 8px;
+    z-index: 40;
+  }
+  .bottom-nav button {
+    background: transparent;
+    color: rgba(246, 243, 236, 0.78);
+    font-size: 0.78rem;
+    padding: 8px 10px;
+    flex: 1;
+    border: none;
+  }
+  .bottom-nav button.active {
+    color: var(--champagne-soft);
+    background: rgba(197, 164, 103, 0.2);
+  }
+
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed;
+    bottom: 74px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--forest-dark);
+    color: var(--champagne-soft);
+    border: 1px solid var(--champagne);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    z-index: 60;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>HOROLOJİ GÜNLÜĞÜ</h1>
+      <p>2027 Wrist &amp; Strap Tracker • Bilek: 16.75–17 cm • Limit: 400.000 TL</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-outline btn-sm" id="exportJsonBtn">JSON Yedek</button>
+      <button type="button" class="btn-outline btn-sm" id="exportCsvBtn">CSV İndir</button>
+      <label class="btn-outline btn-sm" style="margin:0;cursor:pointer;">
+        JSON Yükle
+        <input type="file" id="importJsonInput" accept=".json" style="display:none;">
+      </label>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="install-banner" id="installBanner">
+    <div>
+      <strong>Horoloji Günlüğü App</strong> — Cihazının ana ekranına tam ekran uygulama olarak ekleyebilirsin.
+    </div>
+    <button type="button" class="btn-gold btn-sm" id="installAppBtn">App Olarak Yükle</button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab-btn active" data-tab="tracker">Wrist &amp; Strap Tracker (2027)</button>
+    <button type="button" class="tab-btn" data-tab="collection">Koleksiyon (6 Saat)</button>
+    <button type="button" class="tab-btn" data-tab="guide">PWA &amp; Kurulum Rehberi</button>
+  </div>
+
+  <!-- TAB 1: WRIST & STRAP TRACKER -->
+  <section id="tab-tracker">
+    <div class="grid-4" id="kpiGrid"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Günlük Bilek Kaydı Ekle</div>
+          <div class="card-sub">Örnek kayıt yoktur; girdiğin her log 2027 hedeflerini, aylık tabloyu ve pasta grafiklerini anında günceller.</div>
+        </div>
+      </div>
+      <form id="wearLogForm">
+        <div class="form-row">
+          <div>
+            <label for="logDate">Tarih</label>
+            <input type="date" id="logDate" required>
+          </div>
+          <div>
+            <label for="logWatch">Saat</label>
+            <select id="logWatch" required>
+              <option value="hamilton-expedition">Hamilton Khaki Field Expedition 41mm</option>
+              <option value="seiko-spb505">Seiko Prospex Alpinist SPB505</option>
+              <option value="seiko-ssk059">Seiko 5 Sports Field GMT SSK059</option>
+              <option value="san-martin-sn004">San Martin SN004-G-B</option>
+              <option value="orient-bambino">Orient Bambino Gen 2 40.5mm</option>
+              <option value="casio-gst-b600">Casio G-Shock G-Steel GST-B600</option>
+            </select>
+          </div>
+          <div>
+            <label for="logStrap">Kordon Türü</label>
+            <select id="logStrap" required>
+              <option value="Bilezik">Bilezik</option>
+              <option value="Leather">Leather</option>
+              <option value="Rubber">Rubber</option>
+              <option value="NATO">NATO</option>
+              <option value="Sailcloth">Sailcloth</option>
+              <option value="Velcro">Velcro</option>
+            </select>
+          </div>
+          <div>
+            <label for="logNote">Not (İsteğe Bağlı)</label>
+            <input type="text" id="logNote" placeholder="Ofis, seyahat, yürüyüş...">
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="submit" class="btn-gold">Kaydı Ekle</button>
+          <button type="button" class="btn-secondary" id="clearLogsBtn">Tüm 2027 Loglarını Temizle</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- PASTA GRAFIKLERI & YUZDELIK GOSTERIM -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">2027 Kullanım Dağılımı — Pasta Grafikleri &amp; Yüzdelik (%)</div>
+          <div class="card-sub">Günlük takma kayıtlarına göre saat ve kordon yüzdelik oranları</div>
+        </div>
+      </div>
+      <div class="charts-grid" id="pieChartsContainer"></div>
+    </div>
+
+    <!-- SAAT x KORDON 2027 YILLIK HEDEF MATRISI -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">2027 Saat × Kordon Yıllık Hedef Matrisi (Toplam: 365 Gün)</div>
+          <div class="card-sub">Hedef değerleri doğrudan düzenleyebilir veya 2027 varsayılan hedeflerine sıfırlayabilirsin.</div>
+        </div>
+        <button type="button" class="btn-secondary btn-sm" id="resetTargetsBtn">2027 Varsayılanlarına Dön</button>
+      </div>
+      <div class="table-wrap">
+        <table id="targetsMatrixTable"></table>
+      </div>
+    </div>
+
+    <!-- AYLIK TAKIP TABLOSU (OCA-ARA) -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">2027 Aylık Takip Tablosu (Ocak – Aralık)</div>
+          <div class="card-sub">Saat ve kordon çifti bazında aylık ortalama hedef, ay bazlı gerçekleşen adet ve kalan yıllık hedef</div>
+        </div>
+        <div style="min-width:210px;">
+          <select id="monthlyWatchFilter"></select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="monthlyTrackingTable"></table>
+      </div>
+    </div>
+
+    <!-- SON KAYITLAR LISTESI -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">2027 Bilek Kayıtları Geçmişi</div>
+          <div class="card-sub" id="logsCountLabel">0 kayıt</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="logsHistoryTable"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: KOLEKSIYON -->
+  <section id="tab-collection" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Mevcut 6 Saat — Bilek &amp; 2027 Hedef Özeti</div>
+          <div class="card-sub">İdeal çap: 37–39.5 mm • Maksimum lug-to-lug: 48 mm • Esnek kapasite: 4–8 saat</div>
+        </div>
+      </div>
+      <div class="watch-grid" id="collectionCards"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PWA & KURULUM REHBERI -->
+  <section id="tab-guide" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Android Mobilde Tam Ekran App Olarak Kullanma</div>
+          <div class="card-sub">PWA Manifest + Service Worker altyapısı hazır</div>
+        </div>
+      </div>
+      <p style="margin-bottom:10px;">
+        Bu dosya <code>display: standalone</code> manifest ve Service Worker içerir. Tarayıcı güvenlik kısıtları nedeniyle yerel dosya (<code>file://</code>) veya gömülü ön izleme (<code>iframe</code>) içinde yükleme düğmesi pasif kalabilir.
+      </p>
+      <ol style="padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:0.9rem;">
+        <li>İndirdiğin <code>index.html</code> dosyasını bir klasöre koyup <strong>Netlify Drop</strong>, <strong>GitHub Pages</strong> veya <strong>Vercel</strong> ile ücretsiz bir <code>https://</code> adresine yükle.</li>
+        <li>Android cihazda <strong>Google Chrome</strong> ile oluşan <code>https://...</code> bağlantısını aç.</li>
+        <li>Sayfadaki <strong>App Olarak Yükle</strong> düğmesine veya Chrome sağ üst menüsünden (<code>⋮</code>) <strong>Ana ekrana ekle / Uygulamayı yükle</strong> seçeneğine dokun.</li>
+        <li>Ana ekrandaki simgeden açtığında adres çubuğu olmadan tam ekran uygulama olarak çalışır. Veriler cihazın <code>localStorage</code> alanında tutulur; düzenli olarak <strong>JSON Yedek</strong> almayı unutma.</li>
+      </ol>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav class="bottom-nav">
+  <button type="button" class="active" data-tab="tracker">Tracker</button>
+  <button type="button" data-tab="collection">Koleksiyon</button>
+  <button type="button" data-tab="guide">App Rehberi</button>
+</nav>
+
+<script>
+(function() {
+  const STRAPS = ["Bilezik", "Leather", "Rubber", "NATO", "Sailcloth", "Velcro"];
+  const MONTHS = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
+  const PALETTE = ["#1B382A", "#C5A467", "#2F6B50", "#8C6239", "#4A7C9B", "#6D597A", "#2A9D8F", "#B56576"];
+
+  const WATCHES = [
+    { id: "hamilton-expedition", name: "Hamilton Khaki Field Expedition 41mm", lug: "20 mm", note: "Beyaz kadran • 2027 hedef: 146 gün" },
+    { id: "seiko-spb505", name: "Seiko Prospex Alpinist SPB505", lug: "20 mm", note: "2027 hedef: 82 gün (Bilezik)" },
+    { id: "seiko-ssk059", name: "Seiko 5 Sports Field GMT SSK059", lug: "20 mm", note: "2027 hedef: 63 gün" },
+    { id: "san-martin-sn004", name: "San Martin SN004-G-B", lug: "20 mm", note: "38 mm • Sellita SW200 • Pencil hands • 50 gün" },
+    { id: "orient-bambino", name: "Orient Bambino Gen 2 40.5mm", lug: "21 mm", note: "Krem kadran • 2027 hedef: 12 gün (Leather)" },
+    { id: "casio-gst-b600", name: "Casio G-Shock G-Steel GST-B600", lug: "Entegre", note: "2027 hedef: 12 gün (Rubber)" }
+  ];
+
+  const DEFAULT_TARGETS_2027 = {
+    "hamilton-expedition": { Bilezik: 70, Leather: 10, Rubber: 0, NATO: 56, Sailcloth: 10, Velcro: 0 },
+    "seiko-spb505":        { Bilezik: 82, Leather: 0,  Rubber: 0, NATO: 0,  Sailcloth: 0,  Velcro: 0 },
+    "seiko-ssk059":        { Bilezik: 5,  Leather: 35, Rubber: 0, NATO: 0,  Sailcloth: 0,  Velcro: 23 },
+    "san-martin-sn004":    { Bilezik: 40, Leather: 5,  Rubber: 0, NATO: 5,  Sailcloth: 0,  Velcro: 0 },
+    "orient-bambino":      { Bilezik: 0,  Leather: 12, Rubber: 0, NATO: 0,  Sailcloth: 0,  Velcro: 0 },
+    "casio-gst-b600":      { Bilezik: 0,  Leather: 0,  Rubber: 12, NATO: 0, Sailcloth: 0,  Velcro: 0 }
+  };
+
+  const STORAGE_KEYS = {
+    targets: "horoloji_targets_2027_v1",
+    logs: "horoloji_wear_logs_2027_v1"
+  };
+
+  function cloneDefaults() {
+    return JSON.parse(JSON.stringify(DEFAULT_TARGETS_2027));
+  }
+
+  function loadTargets() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.targets);
+      if (!raw) return cloneDefaults();
+      const parsed = JSON.parse(raw);
+      const base = cloneDefaults();
+      for (const w of WATCHES) {
+        if (parsed[w.id]) {
+          for (const s of STRAPS) {
+            const val = Number(parsed[w.id][s]);
+            base[w.id][s] = Number.isFinite(val) && val >= 0 ? Math.floor(val) : base[w.id][s];
+          }
+        }
+      }
+      return base;
+    } catch (_) {
+      return cloneDefaults();
+    }
+  }
+
+  function loadLogs() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.logs);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.filter(x => x && x.date && x.watchId && x.strap) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  let targets2027 = loadTargets();
+  let wearLogs = loadLogs();
+
+  function saveTargets() {
+    try { localStorage.setItem(STORAGE_KEYS.targets, JSON.stringify(targets2027)); } catch (_) {}
+  }
+  function saveLogs() {
+    try { localStorage.setItem(STORAGE_KEYS.logs, JSON.stringify(wearLogs)); } catch (_) {}
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  function getWatchName(id) {
+    const found = WATCHES.find(w => w.id === id);
+    return found ? found.name : id;
+  }
+
+  function getLogs2027() {
+    return wearLogs.filter(l => String(l.date).startsWith("2027-"));
+  }
+
+  function buildPieSvg(items) {
+    const total = items.reduce((acc, it) => acc + it.value, 0);
+    if (!total) {
+      return `<div class="empty-state">Henüz 2027 günlük kayıt girilmedi.<br>Yukarıdan ilk kaydı eklediğinde yüzdelik pasta grafiği burada görünecek.</div>`;
+    }
+    const cx = 90, cy = 90, r = 74;
+    let startAngle = -Math.PI / 2;
+    let paths = "";
+    const enriched = items.map((it, idx) => {
+      const pct = (it.value / total) * 100;
+      const angle = (it.value / total) * Math.PI * 2;
+      const endAngle = startAngle + angle;
+      const x1 = cx + r * Math.cos(startAngle);
+      const y1 = cy + r * Math.sin(startAngle);
+      const x2 = cx + r * Math.cos(endAngle);
+      const y2 = cy + r * Math.sin(endAngle);
+      const largeArc = angle > Math.PI ? 1 : 0;
+      const color = PALETTE[idx % PALETTE.length];
+
+      if (items.filter(x => x.value > 0).length === 1) {
+        paths += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" stroke="#FFFFFF" stroke-width="2"></circle>`;
+      } else if (it.value > 0) {
+        paths += `<path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${color}" stroke="#FFFFFF" stroke-width="2"></path>`;
+      }
+      startAngle = endAngle;
+      return { ...it, pct, color };
+    });
+
+    const legendHtml = enriched
+      .filter(it => it.value > 0)
+      .sort((a, b) => b.value - a.value)
+      .map(it => `
+        <div class="legend-item">
+          <div class="legend-left">
+            <span class="swatch" style="background:${it.color};"></span>
+            <span>${it.label}</span>
+          </div>
+          <strong>${it.pct.toFixed(1)}% <span style="color:var(--muted);font-weight:500;">(${it.value} gün)</span></strong>
+        </div>
+      `).join("");
+
+    return `
+      <svg width="180" height="180" viewBox="0 0 180 180" aria-label="Pasta Grafiği">${paths}</svg>
+      <div class="legend-list">${legendHtml}</div>
+    `;
+  }
+
+  function renderAll() {
+    renderKPIs();
+    renderPieCharts();
+    renderTargetsMatrix();
+    renderMonthlyTable();
+    renderLogsHistory();
+    renderCollectionCards();
+  }
+
+  function renderKPIs() {
+    const logs27 = getLogs2027();
+    let totalTarget = 0;
+    for (const w of WATCHES) {
+      for (const s of STRAPS) totalTarget += targets2027[w.id][s] || 0;
+    }
+    const loggedCount = logs27.length;
+    const remaining = Math.max(0, totalTarget - loggedCount);
+    const completionPct = totalTarget > 0 ? ((loggedCount / totalTarget) * 100).toFixed(1) : "0.0";
+
+    document.getElementById("kpiGrid").innerHTML = `
+      <div class="kpi">
+        <div class="label">2027 Yıllık Kordon Hedefi</div>
+        <div class="val">${totalTarget} Gün</div>
+        <div class="hint">6 saat × 6 kordon toplam hedef</div>
+      </div>
+      <div class="kpi">
+        <div class="label">2027 Gerçekleşen Log</div>
+        <div class="val">${loggedCount} Gün</div>
+        <div class="hint">Tamamlanma: %${completionPct}</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Kalan 2027 Hedef</div>
+        <div class="val">${remaining} Gün</div>
+        <div class="hint">Hedeflenen gün bakiyesi</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Aktif Koleksiyon</div>
+        <div class="val">${WATCHES.length} Saat</div>
+        <div class="hint">Kapasite: 4–8 saat • Limit: 400.000 TL</div>
+      </div>
+    `;
+  }
+
+  function renderPieCharts() {
+    const logs27 = getLogs2027();
+
+    const watchCounts = {};
+    for (const w of WATCHES) watchCounts[w.id] = 0;
+    for (const l of logs27) {
+      if (watchCounts[l.watchId] !== undefined) watchCounts[l.watchId] += 1;
+    }
+    const watchItems = WATCHES.map(w => ({ label: w.name, value: watchCounts[w.id] }));
+
+    const strapCounts = {};
+    for (const s of STRAPS) strapCounts[s] = 0;
+    for (const l of logs27) {
+      if (strapCounts[l.strap] !== undefined) strapCounts[l.strap] += 1;
+    }
+    const strapItems = STRAPS.map(s => ({ label: s, value: strapCounts[s] }));
+
+    document.getElementById("pieChartsContainer").innerHTML = `
+      <div class="pie-box">
+        <div class="card-title" style="font-size:0.95rem;">Saat Bazlı Kullanım (%)</div>
+        ${buildPieSvg(watchItems)}
+      </div>
+      <div class="pie-box">
+        <div class="card-title" style="font-size:0.95rem;">Kordon Bazlı Kullanım (%)</div>
+        ${buildPieSvg(strapItems)}
+      </div>
+    `;
+  }
+
+  function renderTargetsMatrix() {
+    const logs27 = getLogs2027();
+    const actualMap = {};
+    for (const w of WATCHES) {
+      actualMap[w.id] = {};
+      for (const s of STRAPS) actualMap[w.id][s] = 0;
+    }
+    for (const l of logs27) {
+      if (actualMap[l.watchId] && actualMap[l.watchId][l.strap] !== undefined) {
+        actualMap[l.watchId][l.strap] += 1;
+      }
+    }
+
+    let headCols = `<th>Saat</th>` + STRAPS.map(s => `<th class="num">${s}</th>`).join("") + `<th class="num">Hedef Toplam</th><th class="num">2027 Log</th>`;
+    let bodyRows = "";
+    let grandTarget = 0;
+    let grandActual = 0;
+    const strapTotals = {};
+    STRAPS.forEach(s => strapTotals[s] = 0);
+
+    for (const w of WATCHES) {
+      let rowTarget = 0;
+      let rowActual = 0;
+      const cells = STRAPS.map(s => {
+        const tVal = targets2027[w.id][s] || 0;
+        const aVal = actualMap[w.id][s] || 0;
+        rowTarget += tVal;
+        rowActual += aVal;
+        strapTotals[s] += tVal;
+        return `
+          <td class="num">
+            <input type="number" min="0" max="365" class="target-input"
+              data-watch="${w.id}" data-strap="${s}" value="${tVal}" aria-label="${w.name} ${s} 2027 hedef">
+            <div style="font-size:0.7rem;color:var(--muted);margin-top:2px;">${aVal}/${tVal}</div>
+          </td>
+        `;
+      }).join("");
+
+      grandTarget += rowTarget;
+      grandActual += rowActual;
+
+      bodyRows += `
+        <tr>
+          <td><strong>${w.name}</strong><br><span style="font-size:0.74rem;color:var(--muted);">${w.lug}</span></td>
+          ${cells}
+          <td class="num"><span class="pill pill-gold">${rowTarget}</span></td>
+          <td class="num"><span class="pill">${rowActual}</span></td>
+        </tr>
+      `;
+    }
+
+    const footCells = STRAPS.map(s => `<td class="num"><strong>${strapTotals[s]}</strong></td>`).join("");
+    bodyRows += `
+      <tr style="background:#EFECE3;font-weight:700;">
+        <td>TOPLAM (2027)</td>
+        ${footCells}
+        <td class="num"><span class="pill pill-gold">${grandTarget}</span></td>
+        <td class="num"><span class="pill">${grandActual}</span></td>
+      </tr>
+    `;
+
+    document.getElementById("targetsMatrixTable").innerHTML = `<thead><tr>${headCols}</tr></thead><tbody>${bodyRows}</tbody>`;
+
+    document.querySelectorAll(".target-input").forEach(inp => {
+      inp.addEventListener("change", (e) => {
+        const wId = e.target.getAttribute("data-watch");
+        const st = e.target.getAttribute("data-strap");
+        const num = Math.max(0, Math.floor(Number(e.target.value) || 0));
+        targets2027[wId][st] = num;
+        saveTargets();
+        renderKPIs();
+        renderTargetsMatrix();
+        renderMonthlyTable();
+        renderCollectionCards();
+        showToast("2027 hedef güncellendi");
+      });
+    });
+  }
+
+  function renderMonthlyTable() {
+    const filterWatch = document.getElementById("monthlyWatchFilter").value || "ALL";
+    const logs27 = getLogs2027();
+
+    const monthCounts = {};
+    for (const w of WATCHES) {
+      monthCounts[w.id] = {};
+      for (const s of STRAPS) {
+        monthCounts[w.id][s] = Array(12).fill(0);
+      }
+    }
+    for (const l of logs27) {
+      const parts = String(l.date).split("-");
+      const mIdx = Number(parts[1]) - 1;
+      if (mIdx >= 0 && mIdx < 12 && monthCounts[l.watchId] && monthCounts[l.watchId][l.strap]) {
+        monthCounts[l.watchId][l.strap][mIdx] += 1;
+      }
+    }
+
+    const headerHtml = `
+      <th>Saat</th>
+      <th>Kordon</th>
+      <th class="num">Yıllık Hedef</th>
+      <th class="num">Ort. Aylık</th>
+      ${MONTHS.map(m => `<th class="num">${m}</th>`).join("")}
+      <th class="num">Toplam</th>
+      <th class="num">Kalan</th>
+    `;
+
+    let rowsHtml = "";
+    for (const w of WATCHES) {
+      if (filterWatch !== "ALL" && filterWatch !== w.id) continue;
+      for (const s of STRAPS) {
+        const yTarget = targets2027[w.id][s] || 0;
+        const mArr = monthCounts[w.id][s];
+        const yActual = mArr.reduce((a, b) => a + b, 0);
+        if (yTarget === 0 && yActual === 0) continue;
+
+        const monthlyAvg = (yTarget / 12).toFixed(1);
+        const remaining = Math.max(0, yTarget - yActual);
+        const monthCells = mArr.map(cnt => `<td class="num">${cnt}</td>`).join("");
+
+        rowsHtml += `
+          <tr>
+            <td>${w.name}</td>
+            <td><strong>${s}</strong></td>
+            <td class="num">${yTarget}</td>
+            <td class="num">${monthlyAvg}</td>
+            ${monthCells}
+            <td class="num"><strong>${yActual}</strong></td>
+            <td class="num">${remaining}</td>
+          </tr>
+        `;
+      }
+    }
+
+    if (!rowsHtml) {
+      rowsHtml = `<tr><td colspan="18" class="empty-state">Seçili filtre için aktif hedef veya 2027 kaydı bulunmuyor.</td></tr>`;
+    }
+
+    document.getElementById("monthlyTrackingTable").innerHTML = `<thead><tr>${headerHtml}</tr></thead><tbody>${rowsHtml}</tbody>`;
+  }
+
+  function renderLogsHistory() {
+    const logs27 = [...getLogs2027()].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    document.getElementById("logsCountLabel").textContent = `${logs27.length} adet 2027 kaydı`;
+
+    if (!logs27.length) {
+      document.getElementById("logsHistoryTable").innerHTML = `
+        <thead><tr><th>Tarih</th><th>Saat</th><th>Kordon</th><th>Not</th><th>İşlem</th></tr></thead>
+        <tbody><tr><td colspan="5" class="empty-state">Henüz 2027 bilek kaydı girilmedi.</td></tr></tbody>
+      `;
+      return;
+    }
+
+    const rows = logs27.map(l => `
+      <tr>
+        <td>${l.date}</td>
+        <td><strong>${getWatchName(l.watchId)}</strong></td>
+        <td><span class="pill">${l.strap}</span></td>
+        <td>${l.note ? l.note.replace(/</g, "&lt;") : "—"}</td>
+        <td class="num"><button type="button" class="btn-danger btn-sm" data-del-id="${l.id}">Sil</button></td>
+      </tr>
+    `).join("");
+
+    document.getElementById("logsHistoryTable").innerHTML = `
+      <thead><tr><th>Tarih</th><th>Saat</th><th>Kordon</th><th>Not</th><th class="num">İşlem</th></tr></thead>
+      <tbody>${rows}</tbody>
+    `;
+
+    document.querySelectorAll("[data-del-id]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        const id = e.target.getAttribute("data-del-id");
+        wearLogs = wearLogs.filter(x => x.id !== id);
+        saveLogs();
+        renderAll();
+        showToast("Kayıt silindi");
+      });
+    });
+  }
+
+  function renderCollectionCards() {
+    const logs27 = getLogs2027();
+    const html = WATCHES.map(w => {
+      let targetSum = 0;
+      for (const s of STRAPS) targetSum += targets2027[w.id][s] || 0;
+      const actualSum = logs27.filter(l => l.watchId === w.id).length;
+      const pct = targetSum > 0 ? Math.min(100, (actualSum / targetSum) * 100) : 0;
+
+      const strapBreakdown = STRAPS
+        .filter(s => (targets2027[w.id][s] || 0) > 0 || logs27.some(l => l.watchId === w.id && l.strap === s))
+        .map(s => {
+          const t = targets2027[w.id][s] || 0;
+          const a = logs27.filter(l => l.watchId === w.id && l.strap === s).length;
+          return `${s}: ${a}/${t}`;
+        }).join(" • ");
+
+      return `
+        <div class="watch-card">
+          <h4>${w.name}</h4>
+          <div class="watch-meta">${w.note}</div>
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:600;">
+            <span>2027 İlerleme</span>
+            <span>${actualSum} / ${targetSum} gün (%${pct.toFixed(0)})</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;"></div></div>
+          <div style="font-size:0.76rem;color:var(--muted);margin-top:8px;">${strapBreakdown || "Hedef tanımlanmadı"}</div>
+        </div>
+      `;
+    }).join("");
+
+    document.getElementById("collectionCards").innerHTML = html;
+  }
+
+  function populateSelects() {
+    const logWatchSel = document.getElementById("logWatch");
+    const filterSel = document.getElementById("monthlyWatchFilter");
+
+    if (logWatchSel) {
+      logWatchSel.innerHTML = WATCHES.map(w => `<option value="${w.id}">${w.name}</option>`).join("");
+    }
+    if (filterSel) {
+      filterSel.innerHTML = `<option value="ALL">Tüm Saatler (2027)</option>` +
+        WATCHES.map(w => `<option value="${w.id}">${w.name}</option>`).join("");
+      filterSel.addEventListener("change", renderMonthlyTable);
+    }
+  }
+
+  function setupTabs() {
+    const allBtns = document.querySelectorAll("[data-tab]");
+    function switchTab(tabName) {
+      if (!tabName) return;
+      ["tracker", "collection", "guide"].forEach(t => {
+        const sec = document.getElementById("tab-" + t);
+        if (sec) sec.classList.toggle("hidden", t !== tabName);
+      });
+      allBtns.forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === tabName);
+      });
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (_) {}
+    }
+    allBtns.forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        switchTab(btn.getAttribute("data-tab"));
+      });
+    });
+  }
+
+  function setupEvents() {
+    const dateInput = document.getElementById("logDate");
+    if (dateInput && !dateInput.value) {
+      dateInput.value = "2027-01-02";
+    }
+
+    const form = document.getElementById("wearLogForm");
+    if (form) {
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const date = document.getElementById("logDate").value;
+        const watchId = document.getElementById("logWatch").value;
+        const strap = document.getElementById("logStrap").value;
+        const note = document.getElementById("logNote").value.trim();
+        if (!date || !watchId || !strap) return;
+
+        wearLogs.push({
+          id: "log_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+          date,
+          watchId,
+          strap,
+          note
+        });
+        saveLogs();
+        document.getElementById("logNote").value = "";
+        renderAll();
+        showToast("2027 bilek kaydı eklendi");
+      });
+    }
+
+    const clearBtn = document.getElementById("clearLogsBtn");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        if (!wearLogs.length) {
+          showToast("Temizlenecek kayıt yok");
+          return;
+        }
+        wearLogs = [];
+        saveLogs();
+        renderAll();
+        showToast("Tüm kayıtlar temizlendi");
+      });
+    }
+
+    const resetBtn = document.getElementById("resetTargetsBtn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        targets2027 = cloneDefaults();
+        saveTargets();
+        renderAll();
+        showToast("2027 varsayılan hedeflerine dönüldü");
+      });
+    }
+
+    const expJson = document.getElementById("exportJsonBtn");
+    if (expJson) {
+      expJson.addEventListener("click", () => {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          year: 2027,
+          targets2027,
+          wearLogs
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "horoloji-gunlugu-2027-yedek.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("JSON yedeği indirildi");
+      });
+    }
+
+    const expCsv = document.getElementById("exportCsvBtn");
+    if (expCsv) {
+      expCsv.addEventListener("click", () => {
+        const header = ["Tarih", "Saat", "Kordon", "Not"];
+        const rows = getLogs2027().map(l => [
+          l.date,
+          `"${getWatchName(l.watchId).replace(/"/g, '""')}"`,
+          l.strap,
+          `"${(l.note || "").replace(/"/g, '""')}"`
+        ].join(","));
+        const csv = [header.join(","), ...rows].join("\n");
+        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "horoloji-gunlugu-2027-loglar.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("CSV dosyası indirildi");
+      });
+    }
+
+    const impJson = document.getElementById("importJsonInput");
+    if (impJson) {
+      impJson.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const data = JSON.parse(String(ev.target.result || "{}"));
+            if (data.targets2027) {
+              targets2027 = data.targets2027;
+              saveTargets();
+            }
+            if (Array.isArray(data.wearLogs)) {
+              wearLogs = data.wearLogs;
+              saveLogs();
+            }
+            renderAll();
+            showToast("Yedek başarıyla yüklendi");
+          } catch (_) {
+            showToast("Geçersiz JSON dosyası");
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+    }
+  }
+
+  function setupPwa() {
+    const iconSvg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#11241B"/><circle cx="96" cy="96" r="58" fill="none" stroke="#C5A467" stroke-width="8"/><line x1="96" y1="96" x2="96" y2="58" stroke="#E5D1A8" stroke-width="7" stroke-linecap="round"/><line x1="96" y1="96" x2="124" y2="110" stroke="#C5A467" stroke-width="6" stroke-linecap="round"/></svg>`);
+    const manifestObj = {
+      name: "Horoloji Günlüğü — 2027",
+      short_name: "Horoloji",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#11241B",
+      theme_color: "#11241B",
+      icons: [
+        { src: `data:image/svg+xml,${iconSvg}`, sizes: "192x192", type: "image/svg+xml", purpose: "any" }
+      ]
+    };
+    try {
+      const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    } catch (_) {}
+
+    let deferredPrompt = null;
+    const banner = document.getElementById("installBanner");
+    const installBtn = document.getElementById("installAppBtn");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (banner) banner.classList.add("visible");
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        if (banner) banner.classList.remove("visible");
+      });
+    }
+
+    if ("serviceWorker" in navigator && window.location.protocol === "https:") {
+      const swCode = `
+        const CACHE_NAME = 'horoloji-2027-v1';
+        self.addEventListener('install', (e) => {
+          e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(['./'])));
+          self.skipWaiting();
+        });
+        self.addEventListener('fetch', (e) => {
+          e.respondWith(caches.match(e.request).then((res) => res || fetch(e.request)));
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: "application/javascript" });
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+  }
+
+  populateSelects();
+  setupTabs();
+  setupEvents();
+  setupPwa();
+  renderAll();
+})();
+</script>
+</body>
+</html>
